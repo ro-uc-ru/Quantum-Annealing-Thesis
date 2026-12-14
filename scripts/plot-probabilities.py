@@ -20,9 +20,9 @@ for ax, d in zip(axes[:, 0], dirs):
     p = [float(r["p"]) for r in csv.DictReader(open(f))]
     ks = range(len(p))
     ys = [max(x, FLOOR) for x in p]
-    ax.scatter(ks, ys, s=3, color="tab:blue", label="other states")
+    ax.scatter(ks, ys, s=16, color="tab:blue", label="other states")
     hi = [k for k in ks if p[k] >= 0.01]
-    ax.scatter(hi, [p[k] for k in hi], s=25, color="tab:red",
+    ax.scatter(hi, [p[k] for k in hi], s=16, color="tab:red",
                label=f"{len(hi)} ground states (sum = {sum(p[k] for k in hi):.6f})")
     ax.set_yscale("log")
     ax.set_ylim(1e-14, 2)

@@ -37,14 +37,14 @@ same = len({c["family"] for c, _ in runs}) == 1  # one family: label by T
 for cfg, pts in runs:
     pts = [(x, max(y, FLOOR)) for x, y in pts] if log else pts
     pts = [(x, y) for x, y in pts if x >= xmin]  # crop the x axis
-    ax.plot(*zip(*pts), marker="o", ms=3, ls="none", label=f"$\\tau$ = {cfg['T']:g} $t_0$" if same else cfg["family"])
+    ax.plot(*zip(*pts), marker="o", ms=4, mew=0, ls="none", label=f"$\\tau$ = {cfg['T']:g} $t_0$" if same else cfg["family"])
 ax.set_xlabel(r"$t/\tau$")
 ax.set_ylabel("infidelity  $1 - P_{gs}$")
 ax.set_title(f"{cfg['N']}x{cfg['N']}, {cfg['family']}, steps={cfg['steps']}" if same
              else f"{cfg['N']}x{cfg['N']}, $\\tau$={cfg['T']:g} $t_0$, steps={cfg['steps']}")
 if log:
     ax.set_yscale("log")
-ax.set_xlim(xmin, 1.0)
+ax.set_xlim(xmin - 0.02, 1.02)  # room for the dots at both ends
 ax.grid(alpha=0.3, which="both")
 ax.legend()
 fig.tight_layout()

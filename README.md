@@ -140,14 +140,16 @@ at the discrete times `t_j = j dt`, so no curve is drawn between samples.
 
 ### Annealing time (3x3, linear)
 
-A short anneal is not adiabatic: the infidelity stays near 1 for `T = 1` and
+In the infidelity plots each dot is one snapshot (every 1% of `T`). A short anneal is not adiabatic: the infidelity stays near 1 for `T = 1` and
 falls as `T` grows.
 
 ![Infidelity against t/T for T = 1, 10, 100, 1000](docs/images/infidelity-3x3-linear-vs-T.png)
 
 ### Schedule families
 
-Final infidelity with 10^4 steps:
+Final infidelity with 10^4 steps (the last dot of each series below). In 4x4,
+`linear` and `trigonometric` end on almost the same value, so their last dots
+overlap.
 
 | Schedule        | 3x3, `T = 100` | 3x3, `T = 1000` | 4x4, `T = 1000` |
 |-----------------|----------------|-----------------|-----------------|
