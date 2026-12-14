@@ -110,6 +110,91 @@ Exit codes: 0 success, 1 to 6 the numeric `QaStatus` of an evolution or I/O
 error, 64 usage error. Measurements for 2x2, 3x3 and 4x4 are recorded in
 `specs/active-spec.md`.
 
+## Results
+
+The figures below come from runs of `qa-005-evolve`. `P_gs` is the total
+probability on the ground states of the problem Hamiltonian, and the infidelity
+is `1 - P_gs`.
+
+### Ground states
+
+Each state index `k` is a board (MSB-first). The 3x3 board has 8 degenerate
+ground states with two queens; the 4x4 board has the two 4-queens solutions.
+
+![Ground-state boards for 3x3 and 4x4](docs/images/ground-states.png)
+
+### Probability of each state at t = T
+
+Linear schedule, `T = 1000`, 10^5 steps: `P_gs = 0.999875` (3x3) and
+`0.999945` (4x4).
+
+![Final probability of every state, 3x3 and 4x4](docs/images/probabilities-3x3-4x4-T1000.png)
+
+### Energy along the anneal
+
+`<H(t)>` goes from the driver ground energy (`-9`, `-16`) to the problem ground
+energy (about `-1`, `-2`). One dot every 1000 steps: the state is only computed
+at the discrete times `t_j = j dt`, so no curve is drawn between samples.
+
+![Energy against time, 3x3 and 4x4](docs/images/energy-3x3-4x4.png)
+
+### Annealing time (3x3, linear)
+
+A short anneal is not adiabatic: the infidelity stays near 1 for `T = 1` and
+falls as `T` grows.
+
+![Infidelity against t/T for T = 1, 10, 100, 1000](docs/images/infidelity-3x3-linear-vs-T.png)
+
+### Schedule families
+
+Final infidelity with 10^4 steps:
+
+| Schedule        | 3x3, `T = 100` | 3x3, `T = 1000` | 4x4, `T = 1000` |
+|-----------------|----------------|-----------------|-----------------|
+| `trigonometric` | 1.89e-3        | 1.25e-8         | 4.89e-5         |
+| `linear`        | 1.32e-2        | 1.24e-4         | 4.92e-5         |
+| `exponential`   | 4.22e-2        | 2.48e-4         | 3.12e-4         |
+| `quadratic`     | 1.19e-1        | 5.17e-4         | 1.89e-3         |
+
+For 4x4 linear, 10^5 steps give 5.45e-5, so at `dt = 0.1` the smallest 4x4
+values carry a time-step error of about 10%.
+
+![Infidelity of the four schedules, T = 100](docs/images/infidelity-3x3-schedules-T100.png)
+
+![Infidelity of the four schedules, T = 1000](docs/images/infidelity-3x3-schedules-T1000.png)
+
+![Infidelity of the four schedules, 4x4, T = 1000](docs/images/infidelity-4x4-schedules-T1000.png)
+
+### Reproducing the figures
+
+The scripts need Python 3 with `matplotlib`. Output directories must be new or
+empty. The 4x4 run with 10^5 steps takes several minutes in a Release build.
+
+```sh
+mkdir -p results
+Q=./build-rel/qa-005-evolve
+for f in linear trigonometric quadratic exponential; do
+  $Q 3 $f 100  10000 100 --out results/3x3-$f-T100
+  $Q 3 $f 1000 10000 100 --out results/3x3-$f-T1000-s1e4
+  $Q 4 $f 1000 10000 100 --out results/4x4-$f-T1000-s1e4   # ~27 s each
+done
+$Q 3 linear 1  10000 100 --out results/3x3-linear-T1-s1e4
+$Q 3 linear 10 10000 100 --out results/3x3-linear-T10-s1e4
+$Q 3 linear 1000 100000 10000 --out results/3x3-linear-T1000
+$Q 4 linear 1000 100000 10000 --out results/4x4-linear-T1000
+```
+
+```sh
+R=results I=docs/images
+python3 scripts/plot-boards.py $I/ground-states.png
+python3 scripts/plot-probabilities.py $I/probabilities-3x3-4x4-T1000.png $R/3x3-linear-T1000 $R/4x4-linear-T1000
+python3 scripts/plot-energy.py $I/energy-3x3-4x4.png $R/3x3-linear-T1000 $R/4x4-linear-T1000
+python3 scripts/plot-infidelity.py --log $I/infidelity-3x3-linear-vs-T.png $R/3x3-linear-T1-s1e4 $R/3x3-linear-T10-s1e4 $R/3x3-linear-T100 $R/3x3-linear-T1000-s1e4
+python3 scripts/plot-infidelity.py --log $I/infidelity-3x3-schedules-T100.png $R/3x3-{linear,trigonometric,quadratic,exponential}-T100
+python3 scripts/plot-infidelity.py --log $I/infidelity-3x3-schedules-T1000.png $R/3x3-{linear,trigonometric,quadratic,exponential}-T1000-s1e4
+python3 scripts/plot-infidelity.py --log $I/infidelity-4x4-schedules-T1000.png $R/4x4-{linear,trigonometric,quadratic,exponential}-T1000-s1e4
+```
+
 ## Verification
 
 Sanitizer build and leak check (macOS):

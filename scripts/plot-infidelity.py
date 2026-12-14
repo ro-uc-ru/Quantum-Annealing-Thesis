@@ -3,15 +3,17 @@
 
 Usage: scripts/plot-infidelity.py [--log] [--xmin=<x>] <out.png> <run-dir> [<run-dir> ...]
 Each run dir holds config.json and snapshots/snap_<j>.csv (columns k,p).
-Infidelity = 1 - P_gs, with P_gs the probability on the ground set of the 3x3
-target Hamiltonian (the 8 degenerate solutions of the TFG, Sec. IV C).
+Infidelity = 1 - P_gs, with P_gs the probability on the ground set of the
+target Hamiltonian (3x3: the 8 degenerate solutions of the TFG, Sec. IV C;
+4x4: the 2 queens solutions). One dot per snapshot, not joined: nothing is
+computed between them.
 """
 import csv, glob, json, os, re, sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-GROUND = {3: [12, 33, 66, 96, 129, 132, 258, 264]}
+GROUND = {3: [12, 33, 66, 96, 129, 132, 258, 264], 4: [10260, 16770]}
 
 def series(d):
     cfg = json.load(open(os.path.join(d, "config.json")))
@@ -35,7 +37,7 @@ same = len({c["family"] for c, _ in runs}) == 1  # one family: label by T
 for cfg, pts in runs:
     pts = [(x, max(y, FLOOR)) for x, y in pts] if log else pts
     pts = [(x, y) for x, y in pts if x >= xmin]  # crop the x axis
-    ax.plot(*zip(*pts), marker="o", ms=3, lw=1.2, label=f"$\\tau$ = {cfg['T']:g} $t_0$" if same else cfg["family"])
+    ax.plot(*zip(*pts), marker="o", ms=3, ls="none", label=f"$\\tau$ = {cfg['T']:g} $t_0$" if same else cfg["family"])
 ax.set_xlabel(r"$t/\tau$")
 ax.set_ylabel("infidelity  $1 - P_{gs}$")
 ax.set_title(f"{cfg['N']}x{cfg['N']}, {cfg['family']}, steps={cfg['steps']}" if same

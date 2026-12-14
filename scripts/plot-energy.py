@@ -3,11 +3,15 @@
 
 Usage: scripts/plot-energy.py <out.png> <run-dir> [<run-dir> ...]
 Each run dir holds trace.csv and config.json (spec 005-evolution).
+The trace has one row per step; POINTS evenly spaced rows are drawn as dots,
+since every row would merge into what looks like a continuous curve.
 """
 import csv, json, sys, os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+POINTS = 100
 
 def load(d):
     with open(os.path.join(d, "trace.csv")) as f:
@@ -20,7 +24,8 @@ out, dirs = sys.argv[1], sys.argv[2:]
 fig, axes = plt.subplots(1, len(dirs), figsize=(6 * len(dirs), 4.5), squeeze=False)
 for ax, d in zip(axes[0], dirs):
     t, e, c = load(d)
-    ax.plot(t, e, lw=1.2)
+    every = max(1, c["steps"] // POINTS)
+    ax.plot(t[::every], e[::every], marker="o", ms=3, ls="none")
     ax.set_title(f"{c['N']}x{c['N']}, {c['family']}, T={c['T']:g}, steps={c['steps']}")
     ax.set_xlabel("t")
     ax.set_ylabel(r"$\langle H(t)\rangle$")
